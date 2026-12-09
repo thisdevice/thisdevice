@@ -1,0 +1,194 @@
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <limits.h>
+
+int req[20], n, head, size;
+
+// SSTF Algorithm
+int sstf()
+{
+    int h = head, total = 0;
+    int visited[20] = {0};
+
+    printf("\nSSTF Seek Sequence: %d", h);
+
+    for(int i = 0; i < n; i++)
+    {
+        int min = INT_MAX, pos = -1;
+
+        for(int j = 0; j < n; j++)
+        {
+            if(visited[j] == 0)
+            {
+                int diff = abs(h - req[j]);
+
+                if(diff < min)
+                {
+                    min = diff;
+                    pos = j;
+                }
+            }
+        }
+
+        visited[pos] = 1;
+        total += min;
+        h = req[pos];
+
+        printf(" -> %d", h);
+    }
+
+    printf("\nTotal Head Movement = %d\n", total);
+
+    return total;
+}
+
+// Sort Disk Requests
+void sort()
+{
+    for(int i = 0; i < n-1; i++)
+    {
+        for(int j = i+1; j < n; j++)
+        {
+            if(req[i] > req[j])
+            {
+                int temp = req[i];
+                req[i] = req[j];
+                req[j] = temp;
+            }
+        }
+    }
+}
+
+// SCAN Algorithm
+int scan()
+{
+    int h = head, total = 0, i;
+
+    sort();
+
+    printf("\nSCAN Seek Sequence: %d", h);
+
+    for(i = 0; i < n; i++)
+        if(req[i] >= head)
+            break;
+
+    for(int j = i; j < n; j++)
+    {
+        total += abs(h - req[j]);
+        h = req[j];
+
+        printf(" -> %d", h);
+    }
+
+    if(i > 0)
+    {
+        total += abs(h - (size-1));
+        h = size-1;
+
+        printf(" -> %d", h);
+    }
+
+    for(int j = i-1; j >= 0; j--)
+    {
+        total += abs(h - req[j]);
+        h = req[j];
+
+        printf(" -> %d", h);
+    }
+
+    printf("\nTotal Head Movement = %d\n", total);
+
+    return total;
+}
+
+// C-LOOK Algorithm
+int clook()
+{
+    int h = head, total = 0, i;
+
+    sort();
+
+    printf("\nC-LOOK Seek Sequence: %d", h);
+
+    for(i = 0; i < n; i++)
+        if(req[i] >= head)
+            break;
+
+    for(int j = i; j < n; j++)
+    {
+        total += abs(h - req[j]);
+        h = req[j];
+
+        printf(" -> %d", h);
+    }
+
+    for(int j = 0; j < i; j++)
+    {
+        total += abs(h - req[j]);
+        h = req[j];
+
+        printf(" -> %d", h);
+    }
+
+    printf("\nTotal Head Movement = %d\n", total);
+
+    return total;
+}
+
+int main()
+{
+    int choice, a, b, c;
+
+    printf("Enter number of requests: ");
+    scanf("%d", &n);
+
+    printf("Enter disk requests:\n");
+    for(int i = 0; i < n; i++)
+        scanf("%d", &req[i]);
+
+    printf("Enter initial head position: ");
+    scanf("%d", &head);
+
+    printf("Enter disk size: ");
+    scanf("%d", &size);
+
+    printf("\n1. SSTF");
+    printf("\n2. SCAN");
+    printf("\n3. C-LOOK");
+    printf("\n4. Compare All");
+
+    printf("\nEnter your choice: ");
+    scanf("%d", &choice);
+
+    switch(choice)
+    {
+        case 1:
+            sstf();
+            break;
+
+        case 2:
+            scan();
+            break;
+
+        case 3:
+            clook();
+            break;
+
+        case 4:
+            a = sstf();
+            b = scan();
+            c = clook();
+
+            printf("\nAlgorithm\tHead Movement\n");
+            printf("SSTF\t\t%d\n", a);
+            printf("SCAN\t\t%d\n", b);
+            printf("C-LOOK\t\t%d\n", c);
+            break;
+
+        default:
+            printf("Invalid Choice");
+    }
+
+    return 0;
+}

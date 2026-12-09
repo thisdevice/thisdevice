@@ -1,0 +1,117 @@
+#include <stdio.h>
+
+int main()
+{
+    int n, tq, time = 0, completed = 0;
+    int at[20], bt[20], rt[20];
+    int ct[20], tat[20], wt[20];
+    int q[20], front = 0, rear = 0;
+    int visited[20] = {0};
+    float avgwt = 0, avgtat = 0;
+
+    printf("Enter number of processes: ");
+    scanf("%d", &n);
+
+    for(int i = 0; i < n; i++)
+    {
+        printf("Enter AT and BT of P%d: ", i+1);
+        scanf("%d%d", &at[i], &bt[i]);
+        rt[i] = bt[i];
+    }
+
+    printf("Enter Time Quantum: ");
+    scanf("%d", &tq);
+
+    printf("\nGantt Chart:\n");
+    printf("0");
+
+    while(completed < n)
+    {
+        // Add arrived processes to ready queue
+        for(int i = 0; i < n; i++)
+        {
+            if(at[i] <= time && visited[i] == 0)
+            {
+                q[rear % 20] = i;
+                rear++;
+                visited[i] = 1;
+            }
+        }
+
+        // Check if CPU is idle
+        if(front == rear)
+        {
+            time++;
+            printf(" -- Idle -- %d", time);
+            continue;
+        }
+
+        int i = q[front % 20];
+        front++;
+
+        // Execute process
+        if(rt[i] > tq)
+        {
+            time += tq;
+            rt[i] -= tq;
+        }
+        else
+        {
+            time += rt[i];
+            rt[i] = 0;
+            ct[i] = time;
+            completed++;
+        }
+
+        // Print Gantt chart
+        printf(" -- P%d -- %d", i+1, time);
+
+        // Add newly arrived processes in arrival order
+        while(1)
+        {
+            int next = -1;
+
+            for(int j = 0; j < n; j++)
+            {
+                if(at[j] <= time && visited[j] == 0)
+                {
+                    if(next == -1 || at[j] < at[next])
+                        next = j;
+                }
+            }
+
+            if(next == -1)
+                break;
+
+            q[rear % 20] = next;
+            rear++;
+            visited[next] = 1;
+        }
+
+        // Add unfinished process back to queue
+        if(rt[i] > 0)
+        {
+            q[rear % 20] = i;
+            rear++;
+        }
+    }
+
+    printf("\n\nProcess\tAT\tBT\tCT\tTAT\tWT\n");
+
+    for(int i = 0; i < n; i++)
+    {
+        tat[i] = ct[i] - at[i];
+        wt[i] = tat[i] - bt[i];
+
+        avgwt += wt[i];
+        avgtat += tat[i];
+
+        printf("P%d\t%d\t%d\t%d\t%d\t%d\n",
+               i+1, at[i], bt[i], ct[i], tat[i], wt[i]);
+    }
+
+    printf("\nAverage Waiting Time = %.2f", avgwt/n);
+    printf("\nAverage Turnaround Time = %.2f\n", avgtat/n);
+
+    return 0;
+}
