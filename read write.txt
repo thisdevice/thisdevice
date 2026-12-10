@@ -1,0 +1,73 @@
+#include <stdio.h>
+#include <pthread.h>
+#include <unistd.h>
+
+pthread_mutex_t mutex;
+pthread_mutex_t wrt;
+
+int readcount = 0;
+int data = 10;
+
+void *reader(void *arg) {
+    int id = *(int *)arg;
+
+    pthread_mutex_lock(&mutex);
+
+    readcount++;
+
+    if(readcount == 1)
+        pthread_mutex_lock(&wrt);
+
+    pthread_mutex_unlock(&mutex);
+
+    printf("Reader %d is reading data: %d\n", id, data);
+    sleep(1);
+
+    pthread_mutex_lock(&mutex);
+
+    readcount--;
+
+    if(readcount == 0)
+        pthread_mutex_unlock(&wrt);
+
+    pthread_mutex_unlock(&mutex);
+
+    return NULL;
+}
+
+void *writer(void *arg) {
+    int id = *(int *)arg;
+
+    pthread_mutex_lock(&wrt);
+
+    data += 10;
+
+    printf("Writer %d is writing data: %d\n", id, data);
+    sleep(1);
+
+    pthread_mutex_unlock(&wrt);
+
+    return NULL;
+}
+
+int main() {
+    pthread_t r[2], w[1];
+
+    int a = 1, b = 2, c = 1;
+
+    pthread_mutex_init(&mutex, NULL);
+    pthread_mutex_init(&wrt, NULL);
+
+    pthread_create(&r[0], NULL, reader, &a);
+    pthread_create(&r[1], NULL, reader, &b);
+    pthread_create(&w[0], NULL, writer, &c);
+
+    pthread_join(r[0], NULL);
+    pthread_join(r[1], NULL);
+    pthread_join(w[0], NULL);
+
+    pthread_mutex_destroy(&mutex);
+    pthread_mutex_destroy(&wrt);
+
+    return 0;
+}
